@@ -87,10 +87,15 @@ def split_setup_movements(reps: list[Rep], wrist_over_nose: np.ndarray, thigh_an
     When you duck under a racked bar or put it back, your hands are on a bar
     that's fixed in the rack, so at the bottom of that knee bend they are up
     near or above your head. During a real squat the hands stay at shoulder
-    height or lower. Returns (reps, ignored).
+    height or lower. Setup dips are also shallow, so a bend that reaches near
+    parallel is always kept: when plates hide the head, the nose landmark can
+    land below the hands even during a real rep. Returns (reps, ignored).
     """
     kept, ignored = [], []
     for rep in reps:
-        gap = wrist_over_nose[deepest_frame(rep, thigh_angle)]
-        (ignored if np.isfinite(gap) and gap > cfg.max_wrist_over_nose else kept).append(rep)
+        bottom = deepest_frame(rep, thigh_angle)
+        gap, depth = wrist_over_nose[bottom], thigh_angle[bottom]
+        hands_up = np.isfinite(gap) and gap > cfg.max_wrist_over_nose
+        shallow = not np.isfinite(depth) or depth > cfg.min_setup_thigh_angle
+        (ignored if hands_up and shallow else kept).append(rep)
     return kept, ignored

@@ -181,3 +181,23 @@ def test_unsteady_tracking_warns():
     assert not any("unsteady" in w for w in steady["warnings"])
     assert any("unsteady" in w for w in wobbly["warnings"])
     assert wobbly["camera"]["foot_travel"] > CFG.max_foot_travel
+
+
+def test_deep_rep_with_hands_up_still_counts():
+    # Plates hiding the head can make the hands look higher than the nose during
+    # a real rep. A bend that reaches near parallel is never a setup movement.
+    seq = squat_sequence([100, 60, 60, 125], hands_up=[True, True, False, True])
+    report = analyze_sequence(seq, "s.mp4", CFG)
+    assert report["rep_count"] == 2
+    assert len(report["ignored_movements"]) == 2
+
+
+def test_lean_not_checked_when_upper_body_hidden():
+    # Deep rep with the hands reading above the head: the shoulder landmark is
+    # unreliable, so a big lean is not flagged, but depth still is.
+    seq = squat_sequence([60, 95], leans=[70, 70], hands_up=[True, False])
+    report = analyze_sequence(seq, "s.mp4", CFG)
+    first, second = report["reps"]
+    assert first["lean_checked"] is False and "forward_lean" not in first["errors"]
+    assert second["lean_checked"] is True and "forward_lean" in second["errors"]
+    assert any("lean wasn't checked" in w for w in report["warnings"])

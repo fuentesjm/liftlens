@@ -49,6 +49,13 @@ class SquatConfig:
     # Measured as (nose height - wrist height) / thigh length; real reps were
     # -0.43 or lower, rack setup dips +0.08 or higher on the team's clips.
     max_wrist_over_nose: float = -0.15
+    # A setup movement is also shallow: ducking under or returning a racked bar
+    # never takes the thighs near parallel (setup dips on the team's clips
+    # bottomed out 31-48 deg above parallel). A bend that gets deeper than this
+    # is always a real rep, even if the hands look high. This matters when the
+    # plates hide the lifter's head, which makes the nose landmark unreliable
+    # (real reps of 0-4 deg were read as setup on a clip filmed from behind).
+    min_setup_thigh_angle: float = 15.0
     # Tracking check: the feet stay planted during real reps. If the ankle
     # appears to travel more than this (in thigh lengths) during the average
     # rep, part of the body was probably blocked (plates, rack) or the lifter

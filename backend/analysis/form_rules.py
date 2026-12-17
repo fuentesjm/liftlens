@@ -25,6 +25,7 @@ class RepResult:
     bottom_thigh_angle: float     # degrees above parallel at the deepest point (<0 = below)
     bottom_knee_angle: float      # on-screen knee angle at the deepest point (for reference)
     torso_lean_at_bottom: float
+    lean_checked: bool = True     # False when the upper body was hidden (see evaluate_reps)
     errors: list[str] = field(default_factory=list)
 
     @property
@@ -39,10 +40,17 @@ def evaluate_reps(reps: list[Rep], series: SquatSeries, cfg: SquatConfig) -> lis
         thigh = float(series.thigh_angle[bottom])
         knee = float(series.knee_angle[bottom])
         lean = float(series.torso_lean[bottom])
+        # During a real back squat the hands are below the head. If they look
+        # higher at the bottom of a rep (setup movements were already removed),
+        # plates are hiding the head and shoulders and the shoulder landmark is
+        # a guess, so the lean measurement can't be trusted. Depth only needs
+        # hips and knees, so it is still checked.
+        gap = float(series.wrist_over_nose[bottom])
+        lean_checked = not (gap == gap and gap > cfg.max_wrist_over_nose)
         errors = []
         if thigh > cfg.max_thigh_above_parallel:
             errors.append("shallow_depth")
-        if lean > cfg.max_torso_lean:
+        if lean_checked and lean > cfg.max_torso_lean:
             errors.append("forward_lean")
         results.append(RepResult(
             number=n,
@@ -52,6 +60,7 @@ def evaluate_reps(reps: list[Rep], series: SquatSeries, cfg: SquatConfig) -> lis
             bottom_thigh_angle=round(thigh, 1),
             bottom_knee_angle=round(knee, 1),
             torso_lean_at_bottom=round(lean, 1),
+            lean_checked=lean_checked,
             errors=errors,
         ))
     return results

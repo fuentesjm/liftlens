@@ -32,6 +32,14 @@ def build_report(results: list[RepResult], series: SquatSeries, cfg: SquatConfig
             "your body was blocked (by plates or the rack) or you stepped. Results may be inaccurate. "
             "Film from a spot where your hips, knees, and ankles stay visible."
         )
+    hidden = [r.number for r in results if not r.lean_checked]
+    if hidden:
+        label = "rep" if len(hidden) == 1 else "reps"
+        warnings.append(
+            f"The plates or rack hid your head and shoulders on {label} {', '.join(map(str, hidden))}, "
+            "so torso lean wasn't checked there (depth was). Film from the side with your upper body "
+            "visible to check lean."
+        )
     if total == 0:
         warnings.append("No reps detected. Check camera angle and that full squats are in the clip.")
 
